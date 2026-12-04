@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-installer:
@@ -22,6 +22,16 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Set app version from release tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$') {
+            throw "Release tag must use semantic versioning, for example v1.2.3. Got: $env:GITHUB_REF_NAME"
+          }
+          npm version $version --no-git-tag-version --allow-same-version
+
       - name: Install dependencies
         run: npm ci
 
@@ -35,3 +45,12 @@ jobs:
           path: dist/Kawaii-VTube-*-Setup.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Kawaii VTube ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/Kawaii-VTube-*-Setup.exe

@@ -54,7 +54,14 @@ You must open the page through the server. Opening `index.html` directly won't w
 
 ### Windows desktop installer
 
-GitHub Actions builds a Windows x64 installer named `Kawaii-VTube-<version>-Setup.exe` when changes are pushed to `main`, when a `v*` tag is pushed, or when the workflow is started manually. Download it from the workflow run's **Artifacts** section.
+GitHub Actions builds a Windows x64 installer named `Kawaii-VTube-<version>-Setup.exe` when changes are pushed to `main`, when a `v*` tag is pushed, or when the workflow is started manually. Main-branch and manual builds are available from the workflow run's **Artifacts** section. Pushing a semantic-version tag (for example `v1.0.1`) also creates a GitHub Release and attaches the installer; the installer version is taken from the tag.
+
+To publish a release after pushing your changes to `main`, create and push a version tag:
+
+```sh
+git tag v1.0.1
+git push origin v1.0.1
+```
 
 The installer opens the app in its own desktop window and saves app data in the Windows user profile. The installer is unsigned, so Windows may show a SmartScreen warning.
 
