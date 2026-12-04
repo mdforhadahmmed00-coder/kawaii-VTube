@@ -29,11 +29,10 @@
     #cam-dock { position: fixed; left: 12px; bottom: 12px; z-index: 5; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; }
     #cam-dock > * { pointer-events: auto; }
     #cam-dock > .hud { position: relative; }
-    #preview { width: 220px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px #0009; background: #000; display: none; }
-    /* The preview shows the tracked frames on the canvas; the <video> only feeds them (kept playing, not shown). */
-    #preview video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
-    #preview canvas { display: block; width: 100%; height: auto; min-height: 60px; pointer-events: none; }
-    #preview.mirror canvas { transform: scaleX(-1); }
+    #preview { position: relative; width: 220px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px #0009; background: #000; display: none; }
+    #preview video { display: block; width: 100%; height: auto; pointer-events: none; }
+    #preview canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+    #preview.mirror video, #preview.mirror canvas { transform: scaleX(-1); }
     #preview .tag.lost { color: #f2c57c; }
     #preview .tag { position: absolute; left: 8px; top: 6px; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #000a; }
     #status { left: 12px; top: 58px; padding: 6px 10px; border-radius: 6px; background: #000a; font-size: 12px; max-width: 46vw; }
@@ -108,11 +107,6 @@
     body.hide-ui #poses-btn:not(.on) { opacity: 0.35; }
     @media (hover: none) and (pointer: coarse) { #pose-bar { display: flex; } #cam-dock { bottom: 64px; } }
     body.overlay-mode #pose-bar { display: none !important; }
-    /* Socials link: bottom-right, close to the background colour so it stays out of the way. */
-    #socials { right: 12px; bottom: 8px; font-size: 12px; line-height: 1.5; color: #3a4152; text-align: right; }
-    #socials a { color: inherit; text-decoration: none; }
-    #socials a:hover, #socials a:focus-visible { color: #b9bfcc; text-decoration: underline; }
-    @media (hover: none) and (pointer: coarse) { #socials { bottom: 62px; } }   /* above the Hide GUI button */
     /* Small screens: full-width panel, smaller preview and editor. */
     @media (max-width: 600px) {
       .lil-gui.lil-root, .lil-gui.root { width: calc(100vw - 16px) !important; --width: calc(100vw - 16px); max-height: 70vh; --widget-height: 28px; --font-size: 13px; --input-font-size: 14px; }
@@ -121,7 +115,7 @@
       #topbar { top: 50px; max-width: calc(100vw - 24px); }   /* below the panel's title bar */
       #status { max-width: calc(100vw - 24px); top: 96px; }
       #face-editor { width: calc(100vw - 48px); max-width: 300px; top: 96px; max-height: calc(100vh - 140px); }
-      #mic { top: auto; bottom: 104px; left: auto; right: 12px; width: 44vw; }   /* above the socials note */
+      #mic { top: auto; bottom: 104px; left: auto; right: 12px; width: 44vw; }
     }
   </style>
 </head>
@@ -146,7 +140,6 @@
   </div>
   <div id="fps" class="hud"></div>
   <div id="toast" class="hud"></div>
-  <div id="socials" class="hud">Made by Kawaii<br><a href="#" target="_blank" rel="noopener">My Socials + Buy Me a Coffee</a></div>
   <div id="pose-bar"><button id="poses-btn" type="button" aria-expanded="false" aria-controls="pose-list">Poses</button><div id="pose-list" hidden></div></div>
   <button id="ui-toggle" type="button" aria-label="Hide or show the controls" title="Hide / show controls (H)">Hide GUI</button>
   <div id="drop" class="hud">Drop a skin PNG, a background image/video, or a settings file</div>
