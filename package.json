@@ -1,0 +1,47 @@
+{
+  "name": "minecraft-vtuber",
+  "version": "1.0.0",
+  "description": "Webcam face tracking for a 3D Minecraft skin VTuber model",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "lil-gui": "^0.21.0",
+    "three": "^0.187.0",
+    "ws": "^8.23.1"
+  },
+  "private": true,
+  "build": {
+    "appId": "com.niamn.kawaiivtube",
+    "productName": "Kawaii VTube",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Kawaii-VTube-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

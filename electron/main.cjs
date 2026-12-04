@@ -1,0 +1,94 @@
+const path = require('node:path');
+const { app, BrowserWindow, dialog, session, shell } = require('electron');
+
+const PORT = 8417;
+const APP_URL = `http://localhost:${PORT}`;
+let mainWindow;
+let server;
+
+app.setName('Kawaii VTube');
+app.setAppUserModelId('com.niamn.kawaiivtube');
+
+function isAppOrigin(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' && url.hostname === 'localhost' && Number(url.port) === PORT;
+  } catch {
+    return false;
+  }
+}
+
+function configureMediaPermissions() {
+  const appSession = session.defaultSession;
+  appSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    callback(isAppOrigin(webContents.getURL()) && ['media', 'camera', 'microphone'].includes(permission));
+  });
+  appSession.setPermissionCheckHandler((webContents, permission, requestingOrigin) => (
+    isAppOrigin(requestingOrigin) && ['media', 'camera', 'microphone'].includes(permission)
+  ));
+}
+
+function showStartupError(error) {
+  const message = error.code === 'EADDRINUSE'
+    ? `Port ${PORT} is already in use. Close the other Minecraft VTuber window or server, then try again.`
+    : error.message;
+  dialog.showErrorBox('Kawaii VTube could not start', message);
+  app.quit();
+}
+
+function createWindow() {
+  configureMediaPermissions();
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 900,
+    minWidth: 720,
+    minHeight: 560,
+    title: 'Kawaii VTube',
+    autoHideMenuBar: true,
+    backgroundColor: '#171b27',
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (!isAppOrigin(url)) event.preventDefault();
+  });
+  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.webContents.on('page-title-updated', (event) => event.preventDefault());
+  mainWindow.loadURL(APP_URL).catch(showStartupError);
+}
+
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  });
+
+  app.whenReady().then(() => {
+    process.env.MCVT_DATA_DIR = path.join(app.getPath('userData'), 'data');
+    try {
+      server = require('../server.js');
+      server.once('listening', createWindow);
+      server.once('error', showStartupError);
+    } catch (error) {
+      showStartupError(error);
+    }
+  }).catch(showStartupError);
+
+  app.on('window-all-closed', () => app.quit());
+  app.on('activate', () => {
+    if (!mainWindow && server?.listening) createWindow();
+  });
+} else {
+  app.quit();
+}
