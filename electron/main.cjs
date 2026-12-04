@@ -73,6 +73,9 @@ if (app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     process.env.MCVT_DATA_DIR = path.join(app.getPath('userData'), 'data');
+    if (app.isPackaged) {
+      process.env.MCVT_THREE_ORBIT_CONTROLS_PATH = path.join(process.resourcesPath, 'three-addons', 'controls', 'OrbitControls.js');
+    }
     process.env.PORT = '0';
     try {
       server = require('../server.js');

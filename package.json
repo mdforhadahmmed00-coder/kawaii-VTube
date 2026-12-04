@@ -19,6 +19,21 @@
   "build": {
     "appId": "com.kawaii.kawaiivtube",
     "productName": "Kawaii VTube",
+    "files": [
+      "README.md",
+      "electron/**/*",
+      "index.html",
+      "package.json",
+      "server.js",
+      "src/**/*",
+      "start.bat"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/three/examples/jsm/controls/OrbitControls.js",
+        "to": "three-addons/controls/OrbitControls.js"
+      }
+    ],
     "directories": {
       "output": "dist"
     },

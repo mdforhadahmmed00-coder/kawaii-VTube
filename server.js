@@ -93,6 +93,9 @@ const server = http.createServer((req, res) => {
     return serveFile(res, STATE_FILE, 'application/json');
   }
   if (urlPath === '/api/background') return handleBackground(req, res);
+  if (urlPath === '/node_modules/three/examples/jsm/controls/OrbitControls.js' && process.env.MCVT_THREE_ORBIT_CONTROLS_PATH) {
+    return serveFile(res, process.env.MCVT_THREE_ORBIT_CONTROLS_PATH, TYPES['.js']);
+  }
   if (urlPath === '/' || urlPath === '/overlay' || urlPath === '/overlay/') urlPath = '/index.html';
   if (urlPath.startsWith('/data/')) return send(res, 404, 'Not found');
   const file = path.normalize(path.join(ROOT, urlPath));
