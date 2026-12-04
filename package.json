@@ -17,7 +17,7 @@
   },
   "private": true,
   "build": {
-    "appId": "com.niamn.kawaiivtube",
+    "appId": "com.kawaii.kawaiivtube",
     "productName": "Kawaii VTube",
     "directories": {
       "output": "dist"
