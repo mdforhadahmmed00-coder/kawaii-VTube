@@ -365,13 +365,19 @@ class App {
   resetSkin() { clearStoredSkin(); this.skin = defaultSkin(); this.regenerateFaces(); this.rebuildModel(); this.save(); this.toast('Using built-in skin'); }
 
   // ---------------------------------------------------------------- webcam
-  async toggleCamera() { if (this.tracker.running) this.stopCamera(); else this.startCamera(); }
+  async toggleCamera() {
+    if (this.cameraStarting) return;
+    if (this.tracker.running) this.stopCamera(); else await this.startCamera();
+  }
   async startCamera() {
+    if (this.cameraStarting) return false;
+    this.cameraStarting = true;
+    let cameraStarted = false;
     try {
-      this.status('Starting webcam…', 'warn');
-      await this.trackerReady;
+      this.status('Requesting webcam permission…', 'warn');
       const p = this.settings.perf;
       await this.tracker.start(this.settings.tracking.deviceId, { fps: p.cameraFps, res: p.cameraRes });
+      cameraStarted = true;
       const cam = this.tracker.cameraInfo;
       if (cam && p.cameraFps > 30 && cam.fps && cam.fps < p.cameraFps - 1) {
         this.toast(`Your webcam is running at ${Math.round(cam.fps)} fps. It doesn't offer ${p.cameraFps} fps at this resolution`);
@@ -385,6 +391,8 @@ class App {
       document.body.classList.add('cam-on');
       this.settings.tracking.autoStart = true; this.save();
       this.applyScene();
+      this.status('Webcam connected. Loading face tracking…', 'warn');
+      await this.trackerReady;
       const cams = await FaceTracker.cameras();
       const opts = { 'Default camera': '' };
       cams.forEach((c, i) => { opts[c.label || `Camera ${i + 1}`] = c.deviceId; });
@@ -392,9 +400,14 @@ class App {
       return true;
     } catch (e) {
       console.error(e);
-      const msg = e.name === 'NotAllowedError' ? 'Webcam permission was denied. Allow camera access in the address bar.' : `Webcam error: ${e.message}`;
+      if (this.tracker.running) this.stopCamera();
+      const msg = e.name === 'NotAllowedError'
+        ? 'Webcam permission was denied. Allow camera access in Windows privacy settings and try again.'
+        : cameraStarted ? `Face tracking failed to load: ${e.message}` : `Webcam error: ${e.message}`;
       this.status(msg, 'err');
       return false;
+    } finally {
+      this.cameraStarting = false;
     }
   }
   /** The camera was switched off from outside (Windows, another app): keep trying to get it back. */
