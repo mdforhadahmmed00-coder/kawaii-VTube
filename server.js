@@ -11,7 +11,9 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 
-const PORT = Number(process.env.PORT) || 8417;
+const PORT = process.env.PORT === undefined ? 8417 : Number(process.env.PORT);
+if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) throw new RangeError(`Invalid PORT: ${process.env.PORT}`);
+let activePort = PORT;
 const ROOT = __dirname;
 const DATA = process.env.MCVT_DATA_DIR || path.join(ROOT, 'data');
 const STATE_FILE = path.join(DATA, 'state.json');
@@ -103,7 +105,7 @@ function allowedOrigin(origin, requirePresent = false) {
   if (!origin) return !requirePresent;   // OBS and same-page requests may omit it
   try {
     const u = new URL(origin);
-    return (u.hostname === 'localhost' || u.hostname === '127.0.0.1') && Number(u.port || 80) === PORT;
+    return (u.hostname === 'localhost' || u.hostname === '127.0.0.1') && Number(u.port || 80) === activePort;
   } catch { return false; }
 }
 
@@ -150,9 +152,10 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
+  activePort = server.address().port;
   console.log(`\n  Minecraft VTuber running`);
-  console.log(`    Control page (open in Chrome/Edge):  http://localhost:${PORT}`);
-  console.log(`    OBS Browser Source URL:              http://localhost:${PORT}/overlay`);
+  console.log(`    Control page (open in Chrome/Edge):  http://localhost:${activePort}`);
+  console.log(`    OBS Browser Source URL:              http://localhost:${activePort}/overlay`);
   console.log(`  (Ctrl+C to stop)\n`);
 });
 

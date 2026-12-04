@@ -63,7 +63,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-The installer opens the app in its own desktop window and saves app data in the Windows user profile. The installer is unsigned, so Windows may show a SmartScreen warning.
+The installer opens the app in its own desktop window, starts its local backend automatically on an available port, and saves app data in the Windows user profile. You do not need to start `server.js` separately for the desktop app. The installer is unsigned, so Windows may show a SmartScreen warning.
 
 For local development, run `npm install` followed by `npm run desktop`. To build the installer locally, run `npm run dist:win`.
 

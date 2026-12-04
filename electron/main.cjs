@@ -1,10 +1,9 @@
 const path = require('node:path');
 const { app, BrowserWindow, dialog, session, shell } = require('electron');
 
-const PORT = 8417;
-const APP_URL = `http://localhost:${PORT}`;
 let mainWindow;
 let server;
+let appPort;
 
 app.setName('Kawaii VTube');
 app.setAppUserModelId('com.niamn.kawaiivtube');
@@ -12,7 +11,7 @@ app.setAppUserModelId('com.niamn.kawaiivtube');
 function isAppOrigin(value) {
   try {
     const url = new URL(value);
-    return url.protocol === 'http:' && url.hostname === 'localhost' && Number(url.port) === PORT;
+    return url.protocol === 'http:' && url.hostname === 'localhost' && Number(url.port) === appPort;
   } catch {
     return false;
   }
@@ -29,9 +28,7 @@ function configureMediaPermissions() {
 }
 
 function showStartupError(error) {
-  const message = error.code === 'EADDRINUSE'
-    ? `Port ${PORT} is already in use. Close the other Minecraft VTuber window or server, then try again.`
-    : error.message;
+  const message = error.message || String(error);
   dialog.showErrorBox('Kawaii VTube could not start', message);
   app.quit();
 }
@@ -64,7 +61,7 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('closed', () => { mainWindow = null; });
   mainWindow.webContents.on('page-title-updated', (event) => event.preventDefault());
-  mainWindow.loadURL(APP_URL).catch(showStartupError);
+  mainWindow.loadURL(`http://localhost:${appPort}`).catch(showStartupError);
 }
 
 if (app.requestSingleInstanceLock()) {
@@ -76,9 +73,15 @@ if (app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     process.env.MCVT_DATA_DIR = path.join(app.getPath('userData'), 'data');
+    process.env.PORT = '0';
     try {
       server = require('../server.js');
-      server.once('listening', createWindow);
+      server.once('listening', () => {
+        const address = server.address();
+        if (!address || typeof address === 'string') return showStartupError(new Error('The local app server did not start correctly.'));
+        appPort = address.port;
+        createWindow();
+      });
       server.once('error', showStartupError);
     } catch (error) {
       showStartupError(error);
